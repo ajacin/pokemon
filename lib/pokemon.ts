@@ -15,9 +15,15 @@ export type PokemonStats = {
   value: number;
 };
 
+export type PokemonGender = {
+  female: number;
+  male: number;
+};
+
 export type PokemonDetailData = PokemonCardData & {
   ability: PokemonAbility[];
   desription: string;
   genus: string | null;
   stats: PokemonStats[];
+  gender: PokemonGender | null;
 };

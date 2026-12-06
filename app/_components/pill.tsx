@@ -12,7 +12,7 @@ const Pill = ({ children, type, color, className }: PillProps) => {
 
   return (
     <span
-      className={`font-sm inline-flex items-center rounded-full px-2 py-0.5 text-sm text-primary ${className ?? ""}`}
+      className={`font-sm inline-flex items-center rounded-full px-2 py-0.5 text-sm text-foreground ${className ?? ""}`}
       style={background ? { backgroundColor: background + 80 } : undefined}
     >
       {children}

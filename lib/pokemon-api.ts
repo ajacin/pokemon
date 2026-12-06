@@ -1,6 +1,8 @@
+import type { PokemonCardData, PokemonDetailData } from "./pokemon";
+
 export const API_URL = "https://pokeapi.co/api/v2";
 
-type namedApiResource = {
+type NamedApiResource = {
   name: string;
   url: string;
 };
@@ -8,6 +10,7 @@ type namedApiResource = {
 export type PokemonResponse = {
   id: number;
   name: string;
+  species: NamedApiResource;
   sprites: {
     front_default: string | null;
     other?: {
@@ -16,7 +19,124 @@ export type PokemonResponse = {
       };
     };
   };
-  types: { slot: number; type: namedApiResource }[];
-  abilities: { is_hidden: boolean; slot: number; ability: namedApiResource }[];
-  stats: { base_stat: number; effort: number; stat: namedApiResource }[];
+  types: { slot: number; type: NamedApiResource }[];
+  abilities: { is_hidden: boolean; slot: number; ability: NamedApiResource }[];
+  stats: { base_stat: number; effort: number; stat: NamedApiResource }[];
+  gender: { female: number; male: number };
 };
+
+type SpeciesResponse = {
+  gender_rate: number;
+  genera: Array<{ genus: string; language: NamedApiResource }>;
+  flavor_text_entries: Array<{
+    flavor_text: string;
+    language: NamedApiResource;
+  }>;
+};
+
+const getJson = async <T>(url: string): Promise<T> => {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status} ${url}`);
+  }
+  return (await response.json()) as T;
+};
+
+async function getJsonOrNull<T>(url: string): Promise<T | null> {
+  const response = await fetch(url);
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status} ${url}`);
+  }
+  return (await response.json()) as T;
+}
+
+function artworkFor(pokemon: PokemonResponse): string {
+  return (
+    pokemon.sprites.other?.["official-artwork"]?.front_default ??
+    pokemon.sprites.front_default ??
+    ""
+  );
+}
+
+const toCardData = (pokemon: PokemonResponse): PokemonCardData => {
+  return {
+    id: pokemon.id,
+    name: pokemon.name,
+    image: artworkFor(pokemon),
+    types: pokemon.types.map((entry) => entry.type.name),
+  };
+};
+
+export const fetchPokemonByIds = async (
+  ids: number[],
+): Promise<PokemonCardData[]> => {
+  const responses = await Promise.allSettled(
+    ids.map((id) => getJson<PokemonResponse>(`${API_URL}/pokemon/${id}`)),
+  );
+
+  return responses.flatMap((result) =>
+    result.status === "fulfilled" ? [toCardData(result.value)] : [],
+  );
+};
+
+export async function getPokemon(
+  name: string,
+): Promise<PokemonCardData | null> {
+  const pokemon = await getJsonOrNull<PokemonResponse>(
+    `${API_URL}/pokemon/${name}`,
+  );
+  return pokemon ? toCardData(pokemon) : null;
+}
+
+export async function getPokemonDetail(
+  name: string,
+): Promise<PokemonDetailData | null> {
+  const pokemon = await getJsonOrNull<PokemonResponse>(
+    `${API_URL}/pokemon/${name}`,
+  );
+  if (!pokemon) {
+    return null;
+  }
+
+  const species = await getJsonOrNull<SpeciesResponse>(
+    `${API_URL}/pokemon-species/${pokemon.species.name}`,
+  );
+  if (!species) {
+    return null;
+  }
+
+  const description =
+    species.flavor_text_entries
+      .find((entry) => entry.language.name === "en")
+      ?.flavor_text.replace(/[\n\f\r]+/g, " ")
+      .trim() ?? "";
+
+  const genus =
+    species.genera.find((entry) => entry.language.name === "en")?.genus ?? null;
+
+  const gender =
+    species.gender_rate < 0
+      ? null
+      : {
+          female: (species.gender_rate / 8) * 100,
+          male: ((8 - species.gender_rate) / 8) * 100,
+        };
+
+  return {
+    ...toCardData(pokemon),
+    ability: pokemon.abilities.map((entry) => ({
+      name: entry.ability.name,
+      isHidden: entry.is_hidden,
+    })),
+    gender,
+    desription: description,
+    genus,
+    stats: pokemon.stats.map((entry) => ({
+      label: entry.stat.name,
+      value: entry.base_stat,
+    })),
+  };
+}
