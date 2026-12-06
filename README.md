@@ -11,7 +11,7 @@ Needs Node 20.9 or newer.
 
 Open http://localhost:3000.
 
-vercel URL:
+vercel URL: https://pokemon-plum-eight.vercel.app/
 
 ## Experiment
 
