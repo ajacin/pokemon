@@ -9,7 +9,6 @@ import {
 import type { HomeProps } from "../page";
 import { io } from "next/cache";
 import PokemonCard from "./pokemon-card";
-import Link from "next/link";
 import { Experiment, EXPERIMENT_HEADER } from "@/lib/experiments";
 import { headers } from "next/headers";
 import { TrackedLink } from "./tracked-link";

@@ -97,9 +97,17 @@ export const fetchPokemonByIds = async (
     ids.map((id) => getJson<PokemonResponse>(`${API_URL}/pokemon/${id}`)),
   );
 
-  return responses.flatMap((result) =>
+  const pokemon = responses.flatMap((result) =>
     result.status === "fulfilled" ? [toCardData(result.value)] : [],
   );
+
+  if (pokemon.length < MIN_GRID_SIZE) {
+    throw new Error(
+      `PokeAPI returned ${pokemon.length} Pokemon, minimum ${MIN_GRID_SIZE}.`,
+    );
+  }
+
+  return pokemon;
 };
 
 export async function getPokemon(

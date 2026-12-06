@@ -1,5 +1,4 @@
 import { PokemonCardData } from "@/lib/pokemon";
-import { typeColor } from "@/lib/pokemon-colors";
 import Image from "next/image";
 import Pill from "./pill";
 
@@ -14,10 +13,12 @@ const PokemonCard = ({ pokemon }: { pokemon: PokemonCardData }) => {
           width={300}
           height={300}
         ></Image>
+        <span className="self-start text-sm text-muted-foreground">
+          {pokemon.id}
+        </span>
       </div>
-      <div className="flex w-full items-center justify-between gap-2 border-t border-border bg-white p-4">
+      <div className="flex w-full flex-col items-center justify-between gap-2 border-t border-border bg-white p-4">
         <div className="flex flex-col">
-          <span className="text-sm text-muted-foreground">{pokemon.id}</span>
           <span className="text-b">{pokemon.name}</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1">
