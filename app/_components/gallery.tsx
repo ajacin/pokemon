@@ -2,6 +2,7 @@ import type { PokemonCardData } from "@/lib/pokemon";
 import { API_URL, type PokemonResponse } from "@/lib/pokemon-api";
 import type { HomeProps } from "../page";
 import { io } from "next/cache";
+import PokemonCard from "./pokemon-card";
 
 const MAX_GRID_SIZE = 12;
 const MAX_POKEMON_ID = 999;
@@ -51,5 +52,17 @@ export default async function Gallery({ searchParams }: HomeProps) {
   await io();
   const selection = await getRandomPokemon();
 
-  return <div>{JSON.stringify(selection)}</div>;
+  return (
+    <section>
+      <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        {selection.map((entry) => {
+          return (
+            <li key={entry.id}>
+              <PokemonCard pokemon={entry} />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
