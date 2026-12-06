@@ -2,6 +2,10 @@ import type { PokemonCardData, PokemonDetailData } from "./pokemon";
 
 export const API_URL = "https://pokeapi.co/api/v2";
 
+export const MAX_GRID_SIZE = 12;
+export const MAX_POKEMON_ID = 999;
+export const MIN_GRID_SIZE = 3;
+
 type NamedApiResource = {
   name: string;
   url: string;
@@ -33,6 +37,22 @@ type SpeciesResponse = {
     language: NamedApiResource;
   }>;
 };
+
+export function parsePokemonIds(
+  value: string | string[] | undefined,
+): number[] {
+  const raw = Array.isArray(value) ? value.join(",") : value;
+  if (!raw) {
+    return [];
+  }
+
+  const ids = raw
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((id) => Number.isInteger(id) && id >= 1 && id <= MAX_POKEMON_ID);
+
+  return [...new Set(ids)].slice(0, MAX_GRID_SIZE);
+}
 
 const getJson = async <T>(url: string): Promise<T> => {
   const response = await fetch(url);

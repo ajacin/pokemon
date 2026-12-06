@@ -1,16 +1,17 @@
 import type { PokemonCardData } from "@/lib/pokemon";
 import {
-  API_URL,
   fetchPokemonByIds,
-  type PokemonResponse,
+  MAX_GRID_SIZE,
+  MAX_POKEMON_ID,
+  MIN_GRID_SIZE,
+  parsePokemonIds,
 } from "@/lib/pokemon-api";
 import type { HomeProps } from "../page";
 import { io } from "next/cache";
 import PokemonCard from "./pokemon-card";
 import Link from "next/link";
-
-const MAX_GRID_SIZE = 12;
-const MAX_POKEMON_ID = 999;
+import { Experiment, EXPERIMENT_HEADER } from "@/lib/experiments";
+import { headers } from "next/headers";
 
 const getRandomPokemon = async (): Promise<PokemonCardData[]> => {
   const ids = new Set<number>();
@@ -22,12 +23,26 @@ const getRandomPokemon = async (): Promise<PokemonCardData[]> => {
 
 export default async function Gallery({ searchParams }: HomeProps) {
   await io();
-  const selection = await getRandomPokemon();
+  const experiment: Experiment =
+    (await headers()).get(EXPERIMENT_HEADER) === "variant"
+      ? "variant"
+      : "control";
+
+  const savedIds = parsePokemonIds((await searchParams).ids);
+  const selection =
+    savedIds.length >= MIN_GRID_SIZE
+      ? await fetchPokemonByIds(savedIds)
+      : await getRandomPokemon();
+
+  const ordered =
+    experiment === "variant" && selection.length > 1
+      ? [selection[selection.length - 1], ...selection.slice(0, -1)]
+      : selection;
 
   return (
     <section>
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-        {selection.map((entry) => {
+        {ordered.map((entry) => {
           return (
             <li key={entry.id}>
               <Link
