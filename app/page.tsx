@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Gallery from "./_components/gallery";
+import PokemonListLoading from "./loading";
 
 export type HomeProps = {
   searchParams: Promise<{ ids?: string | string[] }>;
@@ -15,12 +16,12 @@ export default function Home({ searchParams }: HomeProps) {
           </h1>
           <span>A random selection from PokeAPI</span>
         </div>
-        <Suspense fallback={<div>Gallery Loading</div>}>
+        <Suspense fallback={<PokemonListLoading />}>
           <Gallery searchParams={searchParams}></Gallery>
         </Suspense>
       </main>
       <footer className="border-t border-border px-4 py-6 text-center">
-        Footer
+        Pokemon list
       </footer>
     </div>
   );

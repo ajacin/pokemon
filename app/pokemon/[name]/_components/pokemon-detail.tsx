@@ -4,6 +4,7 @@ import Image from "next/image";
 import Pill from "@/app/_components/pill";
 import GenderCard from "./gender-card";
 import AbilitiesCard from "./abilities-card";
+import { notFound } from "next/navigation";
 
 const PokemonDetail = async ({
   params,
@@ -11,10 +12,12 @@ const PokemonDetail = async ({
   params: Promise<{ name: string }>;
 }) => {
   const { name } = await params;
-
+  if (!/^[a-z0-9-]+$/i.test(name)) {
+    notFound();
+  }
   const pokemon = await getPokemonDetail(name);
   if (!pokemon) {
-    return null;
+    notFound();
   }
 
   const tint = typeColor(pokemon.types[0]);
