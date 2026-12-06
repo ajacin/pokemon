@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pokemon Gallery
 
-## Getting Started
+A small Next.js app that shows 12 random Pokemon from PokeAPI in a grid. Clicking a card opens a page with the Pokemon's details.
 
-First, run the development server:
+## Running
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Needs Node 20.9 or newer.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    npm install
+    npm run dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3000.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+vercel URL:
 
-## Learn More
+## Experiment
 
-To learn more about Next.js, take a look at the following resources:
+Each visitor is assigned control or variant on their first request, 50/50. The choice is stored in the `pokemon_experiment` cookie for 30 days, so the grid people see and the events they send always match.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- control: grid in normal order
+- variant: last card moved to the first spot
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To force one, visit `/?exp=control` or `/?exp=variant`. The override sticks in the cookie after that, so clear the cookie to get a fresh random assignment.
 
-## Deploy on Vercel
+To visually test with the AI use urls like http://localhost:3000/?exp=control&&ids=1,2,3,4 and http://localhost:3000/?exp=variant&&ids=1,2,3,4 to see the UI shift in action and easy to understand
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The assignment happens in `proxy.ts` on the server and gets passed down through a request header.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Event tracking
+
+Clicking a card logs this to the browser console:
+
+    [analytics] {
+      event: "pokemon_card_click",
+      experiment: "control",
+      pokemon: "pikachu",
+      timestamp: "2026-12-06T18:00:00.000Z"
+    }
+
+## How it works
+
+- `app/page.tsx` renders the grid. It picks 12 unique random IDs and fetches them in parallel. The grid is regenerated on every load.
+- `app/pokemon/[name]/page.tsx` is the detail route. It fetches the Pokemon and its species record, then shows the flavor text, gender split, and abilities.
+- All PokeAPI calls live in `lib/pokemon-api.ts`.
+- `proxy.ts` does the experiment assignment. `lib/experiments.ts` holds the shared types and constants, `lib/analytics.ts` is the mock tracker.
+
+## Notes
+
+- Built for the exercise, so there are no tests (to factor in the scope)
+- A page reload gets the new list
