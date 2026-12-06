@@ -3,6 +3,7 @@ import { API_URL, type PokemonResponse } from "@/lib/pokemon-api";
 import type { HomeProps } from "../page";
 import { io } from "next/cache";
 import PokemonCard from "./pokemon-card";
+import Link from "next/link";
 
 const MAX_GRID_SIZE = 12;
 const MAX_POKEMON_ID = 999;
@@ -58,7 +59,12 @@ export default async function Gallery({ searchParams }: HomeProps) {
         {selection.map((entry) => {
           return (
             <li key={entry.id}>
-              <PokemonCard pokemon={entry} />
+              <Link
+                href={`/pokemon/${entry.name}`}
+                className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <PokemonCard pokemon={entry} />
+              </Link>
             </li>
           );
         })}

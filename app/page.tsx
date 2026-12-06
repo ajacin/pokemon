@@ -7,10 +7,10 @@ export type HomeProps = {
 
 export default function Home({ searchParams }: HomeProps) {
   return (
-    <div className="flex min-h-full flex-1 flex-col gap-1 bg-red-300 text-foreground">
+    <div className="flex min-h-full flex-1 flex-col gap-1 text-foreground">
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex-col gap-1">
-          <h1 className="xs:hidden text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Pick a Pokemon
           </h1>
           <span>A random selection from PokeAPI</span>

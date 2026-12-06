@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body className="flex min-h-dvh flex-col bg-purple-200">
+      <body className="flex min-h-dvh flex-col">
         <header className="border-b border-border bg-primary-foreground">
           <div className="mx-auto flex w-full max-w-6xl items-center px-4 py-4 sm:px-6">
             <Link
               href="/"
               className="flex items-center gap-2 text-lg font-bold tracking-tight"
             >
-              <div className="bord h-4 w-4 shrink-0 border-2 bg-red-500"></div>
+              <div className="bord h-4 w-4 shrink-0 border-border"></div>
               <span>Pokemon Gallery</span>
             </Link>
           </div>
