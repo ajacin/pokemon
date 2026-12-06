@@ -3,6 +3,7 @@ import { typeColor } from "@/lib/pokemon-colors";
 import Image from "next/image";
 import Pill from "@/app/_components/pill";
 import GenderCard from "./gender-card";
+import AbilitiesCard from "./abilities-card";
 
 const PokemonDetail = async ({
   params,
@@ -50,6 +51,7 @@ const PokemonDetail = async ({
         </div>
       </div>
       <GenderCard gender={pokemon.gender} />
+      <AbilitiesCard ability={pokemon.ability} />
     </div>
   );
 };
