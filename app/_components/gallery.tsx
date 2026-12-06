@@ -12,6 +12,7 @@ import PokemonCard from "./pokemon-card";
 import { Experiment, EXPERIMENT_HEADER } from "@/lib/experiments";
 import { headers } from "next/headers";
 import { TrackedLink } from "./tracked-link";
+import Pill from "./pill";
 
 const getRandomPokemon = async (): Promise<PokemonCardData[]> => {
   const ids = new Set<number>();
@@ -41,6 +42,9 @@ export default async function Gallery({ searchParams }: HomeProps) {
 
   return (
     <section>
+      <Pill className="bg-foreground text-white">
+        {experiment === "variant" ? "variant" : "control"}
+      </Pill>
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {ordered.map((entry) => {
           return (
