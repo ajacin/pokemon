@@ -22,7 +22,9 @@ Each visitor is assigned control or variant on their first request, 50/50. The c
 
 To force one, visit `/?exp=control` or `/?exp=variant`. The override sticks in the cookie after that, so clear the cookie to get a fresh random assignment.
 
-To visually test with the AI use urls like http://localhost:3000/?exp=control&&ids=1,2,3,4 and http://localhost:3000/?exp=variant&&ids=1,2,3,4 to see the UI shift in action and easy to understand
+To visually test with the AI use urls like http://localhost:3000/?exp=control&ids=1,2,3,4 and http://localhost:3000/?exp=variant&&ids=1,2,3,4 to see the UI shift in action and easy to understand
+
+live versions : https://pokemon-plum-eight.vercel.app/?exp=variant&ids=1,2,3,4 and https://pokemon-plum-eight.vercel.app/?exp=control&ids=1,2,3,4
 
 The assignment happens in `proxy.ts` on the server and gets passed down through a request header.
 
@@ -46,5 +48,5 @@ Clicking a card logs this to the browser console:
 
 ## Notes
 
-- Built for the exercise, so there are no tests (to factor in the scope)
+- Automated tests were omitted to keep the scope focused on the core exercise.
 - A page reload gets the new list
