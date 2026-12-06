@@ -44,7 +44,7 @@ const PokemonDetail = async ({
         <h1 className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
           {pokemon.name}
         </h1>
-        <p>{pokemon.desription}</p>
+        <p>{pokemon.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {pokemon.types.map((type) => (
             <Pill key={type} type={type} className="capitalize">

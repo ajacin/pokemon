@@ -160,7 +160,7 @@ export async function getPokemonDetail(
       isHidden: entry.is_hidden,
     })),
     gender,
-    desription: description,
+    description: description,
     genus,
     stats: pokemon.stats.map((entry) => ({
       label: entry.stat.name,
