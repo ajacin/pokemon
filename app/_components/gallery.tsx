@@ -12,6 +12,7 @@ import PokemonCard from "./pokemon-card";
 import Link from "next/link";
 import { Experiment, EXPERIMENT_HEADER } from "@/lib/experiments";
 import { headers } from "next/headers";
+import { TrackedLink } from "./tracked-link";
 
 const getRandomPokemon = async (): Promise<PokemonCardData[]> => {
   const ids = new Set<number>();
@@ -45,12 +46,13 @@ export default async function Gallery({ searchParams }: HomeProps) {
         {ordered.map((entry) => {
           return (
             <li key={entry.id}>
-              <Link
+              <TrackedLink
                 href={`/pokemon/${entry.name}`}
-                className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
+                pokemon={entry.name}
+                experiment={experiment}
               >
                 <PokemonCard pokemon={entry} />
-              </Link>
+              </TrackedLink>
             </li>
           );
         })}
