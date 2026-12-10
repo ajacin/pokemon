@@ -50,7 +50,7 @@ export default async function Gallery({ searchParams }: HomeProps) {
           return (
             <li key={entry.id}>
               <TrackedLink
-                href={`/pokemon/${entry.name}`}
+                href={`/pokemon/${entry.id}`}
                 pokemon={entry.name}
                 experiment={experiment}
               >

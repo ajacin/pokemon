@@ -1,3 +1,6 @@
+import "server-only";
+
+import { cacheLife } from "next/cache";
 import type { PokemonCardData, PokemonDetailData } from "./pokemon";
 
 export const API_URL = "https://pokeapi.co/api/v2";
@@ -54,14 +57,6 @@ export function parsePokemonIds(
   return [...new Set(ids)].slice(0, MAX_GRID_SIZE);
 }
 
-const getJson = async <T>(url: string): Promise<T> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status} ${url}`);
-  }
-  return (await response.json()) as T;
-};
-
 async function getJsonOrNull<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
   if (response.status === 404) {
@@ -90,15 +85,26 @@ const toCardData = (pokemon: PokemonResponse): PokemonCardData => {
   };
 };
 
+const getPokemonResponse = async (
+  idOrName: string,
+): Promise<PokemonResponse | null> => {
+  "use cache";
+  cacheLife("max");
+
+  return getJsonOrNull<PokemonResponse>(`${API_URL}/pokemon/${idOrName}`);
+};
+
 export const fetchPokemonByIds = async (
   ids: number[],
 ): Promise<PokemonCardData[]> => {
   const responses = await Promise.allSettled(
-    ids.map((id) => getJson<PokemonResponse>(`${API_URL}/pokemon/${id}`)),
+    ids.map((id) => getPokemonResponse(String(id))),
   );
 
   const pokemon = responses.flatMap((result) =>
-    result.status === "fulfilled" ? [toCardData(result.value)] : [],
+    result.status === "fulfilled" && result.value
+      ? [toCardData(result.value)]
+      : [],
   );
 
   if (pokemon.length < MIN_GRID_SIZE) {
@@ -120,11 +126,9 @@ export async function getPokemon(
 }
 
 export async function getPokemonDetail(
-  name: string,
+  idOrName: string,
 ): Promise<PokemonDetailData | null> {
-  const pokemon = await getJsonOrNull<PokemonResponse>(
-    `${API_URL}/pokemon/${name}`,
-  );
+  const pokemon = await getPokemonResponse(idOrName);
   if (!pokemon) {
     return null;
   }
